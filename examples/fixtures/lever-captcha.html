@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Site Reliability Engineer — ExampleCorp (Lever CAPTCHA Fixture)</title>
+  </head>
+  <body>
+    <main>
+      <h1>Site Reliability Engineer — ExampleCorp</h1>
+      <form id="application-form" data-ats="lever" action="never-reached.html" method="post">
+        <div>
+          <label for="lever_name">Full Name</label>
+          <input id="lever_name" name="name" type="text" required />
+        </div>
+        <div>
+          <label for="lever_email">Email</label>
+          <input id="lever_email" name="email" type="email" required />
+        </div>
+        <div class="h-captcha" data-sitekey="example-synthetic-sitekey">
+          Please complete the human verification challenge.
+        </div>
+        <button id="btn-submit" type="submit">Submit application</button>
+      </form>
+    </main>
+  </body>
+</html>

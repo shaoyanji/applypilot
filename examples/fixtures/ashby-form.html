@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Automation Engineer — ExampleCorp (Ashby Fixture)</title>
+  </head>
+  <body>
+    <main>
+      <h1>Automation Engineer — ExampleCorp</h1>
+      <form class="ashby-application-form" data-ats="ashby" action="ashby-success.html" method="post">
+        <div>
+          <label for="ashby_name">Full Name</label>
+          <input id="ashby_name" name="_systemfield_name" type="text" required />
+        </div>
+        <div>
+          <label for="ashby_email">Email</label>
+          <input id="ashby_email" name="_systemfield_email" type="email" required />
+        </div>
+        <div>
+          <label for="ashby_sponsorship">Will you require visa sponsorship?</label>
+          <select id="ashby_sponsorship" name="sponsorship">
+            <option value="">Choose...</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div>
+          <label for="ashby_resume">Resume</label>
+          <input id="ashby_resume" name="_systemfield_resume" type="file" required />
+        </div>
+        <div>
+          <label for="ashby_lang">Preferred programming language</label>
+          <input id="ashby_lang" name="preferred_lang" type="text" />
+        </div>
+        <button data-ashby-submit type="submit">Submit Application</button>
+      </form>
+    </main>
+  </body>
+</html>

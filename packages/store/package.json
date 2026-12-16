@@ -1,0 +1,11 @@
+{
+  "name": "@applypilot/store",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@applypilot/core": "*"
+  }
+}

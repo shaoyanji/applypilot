@@ -1,0 +1,4 @@
+Ada Example — Synthetic Resume Placeholder
+Email: ada.example@example.com
+Role: Platform & Automation Engineer
+Skills: TypeScript, Go, Playwright, SQLite, Linux

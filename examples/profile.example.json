@@ -1,0 +1,30 @@
+{
+  "firstName": "Ada",
+  "lastName": "Example",
+  "fullName": "Ada Example",
+  "email": "ada.example@example.com",
+  "phone": "+1 555 0100",
+  "location": "Example City, Exampleland",
+  "city": "Example City",
+  "country": "Exampleland",
+  "linkedinUrl": "https://example.com/in/ada-example",
+  "githubUrl": "https://example.com/ada-example",
+  "portfolioUrl": "https://ada.example.com",
+  "workAuthorization": "Authorized to work",
+  "requiresSponsorship": false,
+  "noticePeriod": "4 weeks",
+  "availableFrom": "2026-07-01",
+  "salaryExpectation": "95000",
+  "resumePath": "examples/files/resume.example.txt",
+  "coverLetterPath": "examples/files/cover-letter.example.txt",
+  "screeningAnswers": {
+    "years of typescript": "6",
+    "remote work": "Yes"
+  },
+  "customAnswers": [
+    {
+      "pattern": "preferred programming language",
+      "answer": "TypeScript and Go"
+    }
+  ]
+}

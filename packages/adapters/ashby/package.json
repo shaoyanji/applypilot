@@ -1,0 +1,12 @@
+{
+  "name": "@applypilot/adapter-ashby",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@applypilot/core": "*",
+    "@applypilot/adapter-shared": "*"
+  }
+}
