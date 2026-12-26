@@ -202,9 +202,12 @@ type Store interface {
 var (
 	// Actionable match statuses; everything else is done or has no way in.
 	Actionable = map[string]bool{"EASY_APPLY": true, "FORM_HAS_QUESTIONS": true}
-	// NegTitle rejects trainee-level and part-time postings. Word boundaries
+	// NegTitle rejects trainee-level, part-time, and off-profile postings. It
+	// ports NEG_TITLE from sources/loopcv-seed.py plus teilzeit. Word boundaries
 	// keep "intern" from matching "international" or "internal".
-	NegTitle = regexp.MustCompile(`(?i)\b(ausbildung|praktik\w*|werkstudent\w*|intern(ship)?|trainee|teilzeit)\b`)
+	NegTitle = regexp.MustCompile(`(?i)\b(werkstudent\w*|working student|praktik\w*|ausbildung|azubi|` +
+		`intern(ship)?|trainee|vertrieb|sales|elektriker|pflege|fahrer|lager|` +
+		`bauleiter|servicetechniker|absolvent|graduate|duales studium|hiwi|junior|teilzeit)\b`)
 )
 
 // MinScore is the default matching-score gate.
@@ -265,6 +268,7 @@ type Options struct {
 	PerSearch  int
 	MinScore   float64
 	DryRun     bool
+	Key        string // API key, used only to redact error samples
 	Now        time.Time
 	Log        func(format string, args ...any)
 }
@@ -284,14 +288,29 @@ type Candidate struct {
 
 // Summary is the Seed outcome.
 type Summary struct {
-	Checked int  `json:"checked"`
-	Written int  `json:"written"`
-	Skipped int  `json:"skipped"`
-	Errors  int  `json:"errors"`
-	Budget  int  `json:"budget"`
-	DryRun  bool `json:"dry_run"`
+	Checked int `json:"checked"`
+	Written int `json:"written"`
+	Skipped int `json:"skipped"`
+	Errors  int `json:"errors"`
+	// ErrorSamples holds up to maxErrorSamples redacted error messages.
+	ErrorSamples []string `json:"error_samples,omitempty"`
+	Budget       int      `json:"budget"`
+	DryRun       bool     `json:"dry_run"`
 	// Statuses counts match statuses seen.
 	Statuses map[string]int `json:"statuses"`
+}
+
+const maxErrorSamples = 10
+
+var keyLike = regexp.MustCompile(`(?i)bearer\s+\S+|[A-Za-z0-9_\-]{32,}`)
+
+// sampleError records a redacted error message, bounded to maxErrorSamples.
+func (s *Summary) sampleError(what string, err error, key string) {
+	if len(s.ErrorSamples) >= maxErrorSamples {
+		return
+	}
+	text := keyLike.ReplaceAllString(scrub(err, key).Error(), "***")
+	s.ErrorSamples = append(s.ErrorSamples, clip(what+": "+text, 300))
 }
 
 func str(m map[string]any, k string) string {
@@ -445,7 +464,8 @@ func Seed(ctx context.Context, tc ToolCaller, st Store, pace *Pace, o Options) (
 		r, err := tc.Tool(ctx, "get_job_results", map[string]any{"searchId": str(s, "searchId"), "limit": o.PerSearch, "offset": 0})
 		if err != nil {
 			sum.Errors++
-			logf("search %s: %v", str(s, "searchId"), err)
+			sum.sampleError("get_job_results "+clip(str(s, "searchId"), 8), err, o.Key)
+			logf("search %s: %v", str(s, "searchId"), scrub(err, o.Key))
 			continue
 		}
 		list, _ := r["jobs"].([]any)
@@ -469,6 +489,7 @@ func Seed(ctx context.Context, tc ToolCaller, st Store, pace *Pace, o Options) (
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, 6)
 	var errCount int
+	detailErrs := map[string]error{}
 	for _, id := range order {
 		wg.Add(1)
 		sem <- struct{}{}
@@ -480,6 +501,7 @@ func Seed(ctx context.Context, tc ToolCaller, st Store, pace *Pace, o Options) (
 			defer dmu.Unlock()
 			if err != nil {
 				errCount++
+				detailErrs[id] = err
 				return
 			}
 			details[id] = d
@@ -487,6 +509,11 @@ func Seed(ctx context.Context, tc ToolCaller, st Store, pace *Pace, o Options) (
 	}
 	wg.Wait()
 	sum.Errors += errCount
+	for _, id := range order {
+		if err := detailErrs[id]; err != nil {
+			sum.sampleError("get_match_details "+clip(id, 12), err, o.Key)
+		}
+	}
 	sum.Checked = len(order)
 
 	var eligible []Candidate

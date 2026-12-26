@@ -44,7 +44,7 @@ var Registry = []Adapter{
 	{"greenhouse", Unattended, []string{"greenhouse.io"}, "boards.greenhouse.io, job-boards.greenhouse.io"},
 	{"ashby", Unattended, []string{"ashbyhq.com"}, "jobs.ashbyhq.com"},
 	{"lever", Unattended, []string{"lever.co"}, "jobs.lever.co"},
-	{"dvinci", PrepOnly, []string{"dvinci.de", "dvinci-hr.com", "dvinci-easy.com"}, "generic CDP form filler; a human clicks submit"},
+	{"dvinci", Unattended, []string{"dvinci.de", "dvinci-hr.com", "dvinci-easy.com"}, "generic CDP form filler; no captcha or account, submits and reaches a confirmation page"},
 	{"personio-prep", PrepOnly, []string{"personio.de", "personio.com"}, "fill and leave for a human click"},
 	{"softgarden", PrepOnly, []string{"softgarden.io", "softgarden.de"}, "three-step wizard; human submits"},
 	{"smartrecruiters", PrepOnly, []string{"smartrecruiters.com"}, "fill and leave for a human click"},

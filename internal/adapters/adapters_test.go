@@ -17,7 +17,7 @@ func TestClassify(t *testing.T) {
 		{"https://job-boards.eu.greenhouse.io/acme/jobs/1", "greenhouse", Unattended},
 		{"https://jobs.ashbyhq.com/acme/uuid", "ashby", Unattended},
 		{"https://jobs.lever.co/acme/uuid", "lever", Unattended},
-		{"https://acme.dvinci.de/jobs/1", "dvinci", PrepOnly},
+		{"https://acme.dvinci.de/jobs/1", "dvinci", Unattended},
 		{"https://acme.jobs.personio.de/job/1", "personio-prep", PrepOnly},
 		{"https://acme.softgarden.io/job/1", "softgarden", PrepOnly},
 		{"https://jobs.smartrecruiters.com/Acme/1", "smartrecruiters", PrepOnly},

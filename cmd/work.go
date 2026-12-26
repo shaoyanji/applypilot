@@ -25,6 +25,8 @@ func cmdSeed(e *env, args []string) error {
 	var dry bool
 	var max int
 	var searchID, state string
+	var minScore float64
+	fs.Float64Var(&minScore, "min-score", loopcv.MinScore, "minimum LoopCV matching score (0..1)")
 	fs.BoolVar(&dry, "dry-run", false, "show what would be written")
 	fs.IntVar(&max, "max", 0, "write at most N leads this run (0 = pacing limit)")
 	fs.StringVar(&searchID, "search-id", "", "only this LoopCV search id (comma-separated for several)")
@@ -51,7 +53,7 @@ func cmdSeed(e *env, args []string) error {
 	if _, err := st.Get("seed", &pace); err != nil {
 		return err
 	}
-	o := loopcv.Options{Max: max, DryRun: dry, SkipTitle: loopcv.DefaultSkipTitle, Log: e.logf}
+	o := loopcv.Options{Max: max, DryRun: dry, MinScore: minScore, Key: key, SkipTitle: loopcv.DefaultSkipTitle, Log: e.logf}
 	for _, s := range strings.Split(searchID, ",") {
 		if s = strings.TrimSpace(s); s != "" {
 			o.SearchIDs = append(o.SearchIDs, s)
@@ -74,6 +76,12 @@ func cmdSeed(e *env, args []string) error {
 	}
 	fmt.Fprintf(e.out, "checked=%d written=%d skipped=%d errors=%d budget=%d dry_run=%v\n",
 		sum.Checked, sum.Written, sum.Skipped, sum.Errors, sum.Budget, sum.DryRun)
+	if len(sum.ErrorSamples) > 0 {
+		fmt.Fprintf(e.out, "error samples (%d of %d):\n", len(sum.ErrorSamples), sum.Errors)
+		for _, m := range sum.ErrorSamples {
+			fmt.Fprintf(e.out, "  - %s\n", m)
+		}
+	}
 	if sum.Errors > 0 {
 		return errExit{1}
 	}

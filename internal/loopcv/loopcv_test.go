@@ -289,3 +289,59 @@ func TestClientErrorsDoNotLeakKey(t *testing.T) {
 		t.Fatalf("%v", err)
 	}
 }
+
+func TestNegTitleRestoredTerms(t *testing.T) {
+	for _, bad := range []string{"Working Student DevOps", "Azubi Fachinformatiker", "Vertrieb Innendienst", "Sales Engineer",
+		"Elektriker (m/w/d)", "Pflege Assistenz", "Fahrer Logistik", "Lager Mitarbeiter", "Bauleiter Hochbau",
+		"Servicetechniker Kälte", "Absolvent Informatik", "Graduate Engineer", "Duales Studium Informatik", "HiWi Backend",
+		"Junior Platform Engineer", "Teilzeit Admin", "Werkstudent Cloud", "Praktikum IT", "Praktikant DevOps", "Ausbildung IT", "Intern", "Internship", "Trainee"} {
+		if !NegTitle.MatchString(bad) {
+			t.Errorf("should reject %q", bad)
+		}
+	}
+	for _, ok := range []string{"International Software Engineer", "Internal Platform Engineer", "Salesforce Developer", "LaGerhaus Planner", "Senior Platform Engineer"} {
+		if NegTitle.MatchString(ok) {
+			t.Errorf("should accept %q", ok)
+		}
+	}
+}
+
+type failTools struct{ key string }
+
+func (f failTools) Tool(_ context.Context, name string, a map[string]any) (map[string]any, error) {
+	switch name {
+	case "list_job_searches":
+		return map[string]any{"searches": []any{map[string]any{"searchId": "s1", "title": "Platform"}}}, nil
+	case "get_job_results":
+		var jobs []any
+		for i := 0; i < 14; i++ {
+			jobs = append(jobs, map[string]any{"jobId": fmt.Sprintf("m%02d", i)})
+		}
+		return map[string]any{"jobs": jobs}, nil
+	}
+	return nil, fmt.Errorf("transport down: Authorization: Bearer %s", f.key)
+}
+
+func TestSeedReportsScrubbedErrorSamples(t *testing.T) {
+	const key = "lc_secretkey123"
+	sum, err := Seed(context.Background(), failTools{key}, &fakeStore{}, &Pace{}, Options{Max: 5, Now: time.Now(), Key: key})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.Errors != 14 {
+		t.Fatalf("errors = %d, want 14", sum.Errors)
+	}
+	if len(sum.ErrorSamples) != 10 {
+		t.Fatalf("samples = %d, want bounded to 10", len(sum.ErrorSamples))
+	}
+	for _, s := range sum.ErrorSamples {
+		if !strings.Contains(s, "transport down") || strings.Contains(s, "secretkey") {
+			t.Errorf("bad sample %q", s)
+		}
+	}
+	// key-like token is redacted even when the key is not supplied
+	sum, _ = Seed(context.Background(), failTools{"abcdefghijklmnopqrstuvwxyz0123456789"}, &fakeStore{}, &Pace{}, Options{Max: 5, Now: time.Now()})
+	if len(sum.ErrorSamples) == 0 || strings.Contains(sum.ErrorSamples[0], "abcdefghij") {
+		t.Fatalf("token leaked: %v", sum.ErrorSamples)
+	}
+}

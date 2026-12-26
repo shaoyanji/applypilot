@@ -190,3 +190,29 @@ func TestListFilterAndSlug(t *testing.T) {
 		t.Fatal(Slug("Müller & Söhne – Ingenieur"))
 	}
 }
+
+func TestGetShapes(t *testing.T) {
+	path := "/api/application-get?id=a"
+	cases := []struct {
+		name, body, wantErr, wantRole string
+	}{
+		{"array", `[{"id":"a","role":"SRE"}]`, "", "SRE"},
+		{"empty array", `[]`, "not found", ""},
+		{"object", `{"id":"a","role":"SRE"}`, "", "SRE"},
+		{"wrapped object", `{"application":{"id":"a","role":"SRE"}}`, "", "SRE"},
+		{"wrapped array element", `[{"row":{"id":"a","role":"SRE"}}]`, "", "SRE"},
+		{"garbage", `nope`, "unexpected response", ""},
+	}
+	for _, c := range cases {
+		row, err := New(&fake{gets: map[string]string{path: c.body}}).Get(context.Background(), "a")
+		if c.wantErr != "" {
+			if err == nil || !strings.Contains(err.Error(), c.wantErr) {
+				t.Errorf("%s: err = %v, want %q", c.name, err, c.wantErr)
+			}
+			continue
+		}
+		if err != nil || row.Str("role") != c.wantRole {
+			t.Errorf("%s: row=%v err=%v", c.name, row, err)
+		}
+	}
+}
