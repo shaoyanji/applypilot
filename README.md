@@ -131,5 +131,5 @@ Precedence: defaults, then the config file, then environment, then command-line 
 
 `applypilot release --version v1.2.3` cross-compiles linux, darwin and windows on amd64 and arm64
 into `dist/` with `-X main.version=v1.2.3` and writes `dist/SHA256SUMS`. Pushing a `v*` tag
-runs `.github/workflows/release.yml`, which builds the linux/darwin matrix and publishes with
-`gh release create`. CI (`ci.yml`) runs `go build`, `go vet` and `go test` on every push and PR.
+runs `.github/workflows/release.yml`, which builds the linux/darwin/windows matrix (amd64 and arm64)
+and publishes with `gh release create` (re-runs upload with `--clobber`). CI (`ci.yml`) runs `go build`, `go vet` and `go test` on every push and PR.
