@@ -67,3 +67,11 @@ func TestDueFlagsAndStageFilter(t *testing.T) {
 		t.Error("text output")
 	}
 }
+
+func TestDueByNormalizedToUTCMidnight(t *testing.T) {
+	by := time.Date(2026, 5, 10, 23, 59, 0, 0, time.UTC)
+	rep := Compute(rows(), Options{Today: today, DueBy: &by})
+	if rep.DueBy != "2026-05-10" || ids(rep.FollowUps) != "g" {
+		t.Errorf("dueBy=%s followups=%s", rep.DueBy, ids(rep.FollowUps))
+	}
+}

@@ -78,7 +78,8 @@ func Compute(rows []appflow.Row, o Options) Report {
 	}
 	cutoff := today.AddDate(0, 0, days)
 	if o.DueBy != nil {
-		cutoff = *o.DueBy
+		d := o.DueBy.UTC()
+		cutoff = time.Date(d.Year(), d.Month(), d.Day(), 0, 0, 0, 0, time.UTC)
 	}
 	rep := Report{
 		Date: today.Format("2006-01-02"), StageCounts: map[string]int{}, DueBy: cutoff.Format("2006-01-02"),

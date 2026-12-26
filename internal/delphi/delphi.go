@@ -16,6 +16,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -158,10 +159,11 @@ func socksHandshake(conn net.Conn, target string) error {
 	if err != nil {
 		return err
 	}
-	var port uint16
-	if _, err := fmt.Sscanf(portStr, "%d", &port); err != nil {
+	portNum, err := strconv.ParseUint(portStr, 10, 16)
+	if err != nil || portNum == 0 {
 		return fmt.Errorf("socks5: bad port %q", portStr)
 	}
+	port := uint16(portNum)
 	if _, err := conn.Write([]byte{5, 1, 0}); err != nil {
 		return err
 	}

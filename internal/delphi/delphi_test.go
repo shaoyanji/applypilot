@@ -141,3 +141,25 @@ func TestBadBase(t *testing.T) {
 		t.Fatal("want error")
 	}
 }
+
+func TestDialSOCKS5BadPort(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			c.Close()
+		}
+	}()
+	for _, target := range []string{"host:0", "host:443abc", "host:70000", "host:notaport"} {
+		if _, err := DialSOCKS5(context.Background(), ln.Addr().String(), target); err == nil {
+			t.Errorf("target %q: want error", target)
+		}
+	}
+}
