@@ -2,6 +2,7 @@
 package appflow
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -94,7 +95,21 @@ func (c *Client) Get(ctx context.Context, id string) (Row, error) {
 		return nil, err
 	}
 	var r Row
-	if err := json.Unmarshal(b, &r); err != nil {
+	trimmed := bytes.TrimSpace(b)
+	if len(trimmed) > 0 && trimmed[0] == '[' {
+		var list []Row
+		if err := json.Unmarshal(trimmed, &list); err != nil {
+			return nil, fmt.Errorf("unexpected response: %s", clip(string(b), 200))
+		}
+		switch len(list) {
+		case 0:
+			return nil, fmt.Errorf("application %q not found", id)
+		case 1:
+			r = list[0]
+		default:
+			return nil, fmt.Errorf("unexpected response: %d rows for id %q", len(list), id)
+		}
+	} else if err := json.Unmarshal(trimmed, &r); err != nil {
 		return nil, fmt.Errorf("unexpected response: %s", clip(string(b), 200))
 	}
 	for _, k := range []string{"application", "row", "item"} {
