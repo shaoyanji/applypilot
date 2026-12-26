@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        goos: [linux, darwin]
+        goos: [linux, darwin, windows]
         goarch: [amd64, arm64]
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,9 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
+          ext=""; [ "$GOOS" = windows ] && ext=".exe"
           go build -trimpath -ldflags "-s -w -X main.version=${GITHUB_REF_NAME}" \
-            -o "dist/applypilot_${GITHUB_REF_NAME}_${GOOS}_${GOARCH}" .
+            -o "dist/applypilot_${GITHUB_REF_NAME}_${GOOS}_${GOARCH}${ext}" .
       - uses: actions/upload-artifact@v4
         with:
           name: applypilot_${{ matrix.goos }}_${{ matrix.goarch }}
