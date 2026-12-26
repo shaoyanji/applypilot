@@ -1,0 +1,6 @@
+dist/
+*.db
+.env
+*.key
+state.json
+/applypilot
